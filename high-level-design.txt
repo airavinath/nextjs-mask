@@ -1,0 +1,72 @@
+# High-Level Design Document
+# Minimal Login Application
+
+## 1. System Overview
+The Minimal Login App is a web-based authentication system built with Next.js 14. It provides a simple login interface and a protected home page accessible only to authenticated users. The system uses cookie-based session management and server-side rendering capabilities of Next.js.
+
+## 2. Architecture
+The application follows a client-server architecture with the following components:
+
+### 2.1 Frontend Layer
+- **Next.js App Router**: Handles routing and page rendering
+- **React Components**: UI components for login form and home page
+- **Tailwind CSS**: Styling framework for responsive design
+
+### 2.2 Backend Layer
+- **Next.js Server Actions**: Handle authentication logic on the server
+- **Cookie Management**: Session handling through HTTP cookies
+- **Route Protection**: Middleware for protecting authenticated routes
+
+## 3. System Components
+
+### 3.1 Authentication Module
+- **Login Component**: Renders the login form with validation
+- **Authentication Action**: Server action that validates credentials and sets session cookie
+- **Logout Action**: Server action that clears the session cookie
+
+### 3.2 Route Protection Module
+- **Middleware**: Intercepts requests to protected routes
+- **Session Validation**: Checks for valid authentication cookies
+- **Redirect Logic**: Redirects unauthenticated users to login page
+
+### 3.3 User Interface Module
+- **Login Page**: Public page with username/password form
+- **Home Page**: Protected page visible only after authentication
+- **Navigation**: Simple navigation between pages
+
+## 4. Data Flow
+
+### 4.1 Login Flow
+1. User accesses the application at the root URL
+2. Application redirects to login page (if not authenticated)
+3. User submits login form with credentials
+4. Server action validates credentials (non-empty check in demo)
+5. If valid, server sets authentication cookie
+6. User is redirected to protected home page
+
+### 4.2 Authentication Check Flow
+1. User attempts to access protected route
+2. Middleware checks for authentication cookie
+3. If cookie exists and is valid, access is granted
+4. If cookie is missing or invalid, redirect to login page
+
+### 4.3 Logout Flow
+1. User clicks logout button on home page
+2. Server action clears authentication cookie
+3. User is redirected to login page
+
+## 5. Security Considerations
+- **Session Management**: Uses HTTP-only cookies for session storage
+- **Client-Side Protection**: Protected routes check authentication state
+- **Server-Side Protection**: Middleware validates all protected routes
+- **Demo Limitations**: No password hashing, no database storage, minimal validation
+
+## 6. Deployment Architecture
+- **Single Deployment**: Next.js application deployed as a single unit
+- **Static Generation**: Pages can be statically generated where possible
+- **Server-Side Rendering**: Dynamic pages rendered on server for authentication state
+
+## 7. Scalability Considerations
+- **Stateless Authentication**: Cookie-based approach allows horizontal scaling
+- **Edge Deployment**: Can be deployed to edge networks for global performance
+- **Caching Strategy**: Public pages can be cached at CDN level

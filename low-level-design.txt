@@ -1,0 +1,156 @@
+# Low-Level Design Document
+# Minimal Login Application
+
+## 1. Component Details
+
+### 1.1 Login Form Component (login-form.jsx)
+```javascript
+// Structure:
+// - Form element with onSubmit handler
+// - Username input field with validation
+// - Password input field with validation
+// - Submit button
+// - Error message display area
+
+// Validation Rules:
+// - Both fields must be non-empty
+// - Client-side validation before submission
+// - Server-side validation in server action
+```
+
+### 1.2 Authentication Server Action (auth-actions.js)
+```javascript
+// Functions:
+// authenticateUser(username, password)
+//   - Validate input (non-empty)
+//   - Set authentication cookie with session data
+//   - Return success/failure status
+
+// logoutUser()
+//   - Clear authentication cookie
+//   - Redirect to login page
+```
+
+### 1.3 Middleware (middleware.js)
+```javascript
+// Logic:
+// - Intercept requests to protected routes
+// - Check for authentication cookie
+// - If cookie exists and is valid: allow request
+// - If cookie missing: redirect to /login
+// - Public routes (/login) always accessible
+```
+
+## 2. Data Structures
+
+### 2.1 User Session Object
+```typescript
+interface UserSession {
+  isAuthenticated: boolean;
+  username?: string;
+  timestamp: number; // Session creation time
+  expires: number;   // Session expiration time
+}
+```
+
+### 2.2 Authentication Cookie
+- **Name**: `auth-session`
+- **Type**: HTTP-only cookie
+- **Content**: Encoded session object
+- **Security**: HttpOnly flag, Secure flag (in production)
+- **Expiration**: Configurable session duration
+
+## 3. API/Route Design
+
+### 3.1 Page Routes
+- `/` - Root route (redirects based on authentication)
+- `/login` - Login page (public)
+- `/home` - Protected home page
+
+### 3.2 Server Actions
+- `POST /api/auth/login` - Login action (via server action)
+- `POST /api/auth/logout` - Logout action (via server action)
+
+## 4. Detailed Algorithms
+
+### 4.1 Authentication Algorithm
+```
+function authenticate(username, password):
+  if username is empty or password is empty:
+    return { success: false, error: "Fields cannot be empty" }
+  
+  // In production: verify against database
+  // For demo: accept any non-empty credentials
+  
+  session = createSession(username)
+  setCookie('auth-session', session, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 24 * 60 * 60 // 24 hours
+  })
+  
+  return { success: true, redirect: '/home' }
+```
+
+### 4.2 Middleware Protection Algorithm
+```
+function middleware(request):
+  const path = request.nextUrl.pathname
+  
+  // Public paths that don't require authentication
+  if path.startsWith('/login'):
+    return NextResponse.next()
+  
+  // Check for authentication cookie
+  const sessionCookie = request.cookies.get('auth-session')
+  
+  if !sessionCookie:
+    // Redirect to login if no cookie
+    return NextResponse.redirect(new URL('/login', request.url))
+  
+  try:
+    // Validate session
+    session = decodeSession(sessionCookie.value)
+    if !isValidSession(session):
+      return NextResponse.redirect(new URL('/login', request.url))
+  catch:
+    return NextResponse.redirect(new URL('/login', request.url))
+  
+  return NextResponse.next()
+```
+
+## 5. State Management
+
+### 5.1 Client-Side State
+- **Form State**: Managed via React useState for form inputs
+- **Loading State**: For form submission feedback
+- **Error State**: For validation error messages
+
+### 5.2 Server-Side State
+- **Session State**: Stored in HTTP cookies
+- **Authentication State**: Derived from cookie validation
+
+## 6. Error Handling
+
+### 6.1 Validation Errors
+- **Client-Side**: Immediate feedback on form fields
+- **Server-Side**: Return error messages for invalid submissions
+
+### 6.2 Authentication Errors
+- **Invalid Credentials**: Return generic error message
+- **Session Expired**: Clear cookie and redirect to login
+- **Server Errors**: Display user-friendly error page
+
+## 7. Performance Considerations
+
+### 7.1 Code Splitting
+- Next.js automatically code-splits by route
+- Login page and home page loaded separately
+
+### 7.2 Caching Strategy
+- Public pages cached at CDN level
+- Protected pages not cached (dynamic content)
+
+### 7.3 Bundle Optimization
+- Tailwind CSS purges unused styles
+- React components optimized for minimal bundle size

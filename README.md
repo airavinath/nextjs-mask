@@ -39,6 +39,13 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - Tailwind CSS for styling
 - Server Actions for authentication
 
+## Design Documents
+
+For detailed system design information, refer to:
+- [High-Level Design](high-level-design.txt)
+- [Low-Level Design](low-level-design.txt)
+- [PlantUML Diagrams](diagrams.puml)
+
 ## Note
 
 This is a demo application with minimal security. In a real application, you would:
