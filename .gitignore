@@ -56,6 +56,8 @@ Desktop.ini
 *.msi
 *.dmg
 *.app
+*.jar
+
 
 # Archives
 *.zip
