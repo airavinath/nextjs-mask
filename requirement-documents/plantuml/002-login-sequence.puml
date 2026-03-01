@@ -1,0 +1,30 @@
+@startuml
+' ========== LOGIN SEQUENCE DIAGRAM ==========
+title Login Sequence Diagram
+
+actor User as user
+participant Browser as browser
+participant "Login Page" as login
+participant "Auth Action" as auth
+participant "Cookie Handler" as cookie
+participant "Home Page" as home
+participant "Middleware" as middleware
+
+user -> browser : Navigate to /
+browser -> middleware : Check authentication
+middleware -> browser : Redirect to /login (no cookie)
+browser -> login : Render login form
+user -> login : Enter credentials
+login -> auth : Submit form data
+auth -> auth : Validate credentials
+auth -> cookie : Create session cookie
+cookie -> browser : Set HTTP-only cookie
+auth -> browser : Redirect to /home
+browser -> middleware : Request /home
+middleware -> cookie : Validate session
+cookie -> middleware : Session valid
+middleware -> home : Allow access
+home -> browser : Render protected content
+browser -> user : Display home page
+
+@enduml

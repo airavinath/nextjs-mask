@@ -1,0 +1,40 @@
+@startuml
+' ========== CLASS DIAGRAM (SIMPLIFIED) ==========
+title Class Structure Overview
+
+class LoginForm {
+  - username: string
+  - password: string
+  - error: string
+  - loading: boolean
+  + handleSubmit(): void
+  + validate(): boolean
+  + resetForm(): void
+}
+
+class AuthActions {
+  + authenticate(username, password): Promise<AuthResult>
+  + logout(): Promise<void>
+  + validateSession(cookie): Promise<Session>
+}
+
+class SessionCookie {
+  - cookieName: string
+  - options: CookieOptions
+  + setSession(data): void
+  + getSession(): Session | null
+  + clearSession(): void
+}
+
+class Middleware {
+  - publicPaths: string[]
+  + handleRequest(request): NextResponse
+  + isAuthenticated(request): boolean
+  + redirectToLogin(): NextResponse
+}
+
+LoginForm --> AuthActions : calls
+AuthActions --> SessionCookie : uses
+Middleware --> SessionCookie : checks
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+' ========== DATA FLOW DIAGRAM ==========
+title Authentication Data Flow
+
+start
+:User accesses application;
+if (Has valid session cookie?) then (yes)
+  :Redirect to /home;
+  :Render protected content;
+  stop
+else (no)
+  :Redirect to /login;
+  :Display login form;
+endif
+
+:User submits credentials;
+:Server validates input;
+if (Credentials valid?) then (yes)
+  :Create session object;
+  :Set HTTP-only cookie;
+  :Redirect to /home;
+  :Render protected content;
+  stop
+else (no)
+  :Display error message;
+  :Return to login form;
+  stop
+endif
+
+@enduml

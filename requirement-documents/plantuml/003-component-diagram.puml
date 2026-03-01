@@ -1,0 +1,31 @@
+@startuml
+' ========== COMPONENT DIAGRAM ==========
+title Component Structure
+
+package "Authentication Module" {
+  [LoginForm] as loginform
+  [AuthActions] as authactions
+  [SessionCookie] as sessioncookie
+}
+
+package "Route Protection" {
+  [Middleware] as route_middleware
+  [RouteGuard] as routeguard
+}
+
+package "UI Components" {
+  [LoginPage] as loginpage
+  [HomePage] as homepage
+  [Layout] as layout
+}
+
+loginpage --> loginform : contains
+loginform --> authactions : calls
+authactions --> sessioncookie : manages
+route_middleware --> sessioncookie : validates
+homepage --> routeguard : uses
+routeguard --> route_middleware : depends on
+layout --> loginpage : wraps
+layout --> homepage : wraps
+
+@enduml

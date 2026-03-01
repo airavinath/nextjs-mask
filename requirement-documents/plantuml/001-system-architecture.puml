@@ -1,0 +1,34 @@
+@startuml
+' PlantUML Diagrams for Minimal Login Application
+
+' ========== SYSTEM ARCHITECTURE DIAGRAM ==========
+title System Architecture - Minimal Login App
+
+package "Client Browser" {
+  [User Browser] as browser
+}
+
+package "Next.js Application" {
+  [Next.js Server] as nextjs
+  
+  package "Frontend Components" {
+    [Login Page] as login
+    [Home Page] as home
+    [Middleware] as middleware
+  }
+  
+  package "Server Actions" {
+    [Auth Actions] as auth
+    [Cookie Handler] as cookie
+  }
+}
+
+browser --> login : "1. Access /login"
+login --> auth : "2. Submit credentials"
+auth --> cookie : "3. Set/clear cookies"
+cookie --> browser : "4. Return with cookie"
+browser --> home : "5. Access /home"
+home --> middleware : "6. Check authentication"
+middleware --> browser : "7. Allow/redirect"
+
+@enduml
